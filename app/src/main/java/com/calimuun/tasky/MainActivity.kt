@@ -3,7 +3,11 @@ package com.calimuun.tasky
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -16,21 +20,19 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import com.calimuun.tasky.ui.Route
 import com.calimuun.tasky.utils.TaskyTheme
 import com.calimuun.tasky.utils.AppDataStore
-import kotlinx.coroutines.launch
 import java.time.LocalTime
-
-enum class MainTab { TASK, ROUTINE, MORE, COMPLETED_TASKS }
 
 class MainActivity : ComponentActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,31 +60,38 @@ fun MainApp(
 	dataStore: AppDataStore,
 	isFirstTime: Boolean?
 ) {
-	val coroutineScope = rememberCoroutineScope()
-	val userPlaceholder = stringResource(R.string.user_placeholder)
+	if (isFirstTime != null) {
+		val startDestination: Route = if (isFirstTime) Route.OnboardingRoute else Route.NormalRoute
+		val backStack = rememberNavBackStack(startDestination)
 
-	when (isFirstTime) {
-		null -> {}
-		true -> {
-			OnboardingScreen(
-				onOnboardingFinish = { username ->
-					coroutineScope.launch {
-						val realName = username.ifBlank { userPlaceholder }
-						dataStore.setUsername(realName.trim())
-						dataStore.setFirstTime(false)
-					}
+		NavDisplay(
+			backStack = backStack,
+			onBack = { backStack.removeLastOrNull() },
+			entryProvider = entryProvider {
+				entry<Route.OnboardingRoute> {
+					OnboardingScreen(
+						onOnboardingFinish = {
+							backStack.remove(Route.OnboardingRoute)
+							backStack.add(Route.NormalRoute)
+						}
+					)
 				}
-			)
-		}
-		false -> {
-			MainContent(dataStore = dataStore)
-		}
+
+				entry<Route.NormalRoute> {
+					MainContent(
+						dataStore = dataStore
+					)
+				}
+			}
+		)
 	}
 }
 
 @Composable
-fun MainContent(dataStore: AppDataStore) {
-	var currentTab by remember { mutableStateOf(MainTab.TASK) }
+fun MainContent(
+	dataStore: AppDataStore
+) {
+	val backStack = rememberNavBackStack(Route.NormalRoute.TaskRoute)
 
 	val username by dataStore.getUsername().collectAsState(initial = "")
 	val goodNightText = stringResource(R.string.good_night)
@@ -101,6 +110,8 @@ fun MainContent(dataStore: AppDataStore) {
 		"$baseGreeting, $nameToShow!"
 	}
 
+	val currentRoute = backStack.lastOrNull()
+
 	Scaffold(
 		topBar = {
 			TopAppBar(
@@ -115,8 +126,13 @@ fun MainContent(dataStore: AppDataStore) {
 		bottomBar = {
 			NavigationBar {
 				NavigationBarItem(
-					selected = currentTab == MainTab.TASK,
-					onClick = { currentTab = MainTab.TASK },
+					selected = currentRoute == Route.NormalRoute.TaskRoute,
+					onClick = {
+						if (currentRoute != Route.NormalRoute.TaskRoute) {
+							backStack.clear()
+							backStack.add(Route.NormalRoute.TaskRoute)
+						}
+					},
 					icon = {
 						Icon(
 							painter = painterResource(R.drawable.ic_task),
@@ -127,8 +143,13 @@ fun MainContent(dataStore: AppDataStore) {
 				)
 
 				NavigationBarItem(
-					selected = currentTab == MainTab.ROUTINE,
-					onClick = { currentTab = MainTab.ROUTINE },
+					selected = currentRoute == Route.NormalRoute.RoutineRoute,
+					onClick = {
+						if (currentRoute != Route.NormalRoute.RoutineRoute) {
+							backStack.clear()
+							backStack.add(Route.NormalRoute.RoutineRoute)
+						}
+					},
 					icon = {
 						Icon(
 							painter = painterResource(R.drawable.ic_routine),
@@ -139,8 +160,19 @@ fun MainContent(dataStore: AppDataStore) {
 				)
 
 				NavigationBarItem(
-					selected = currentTab == MainTab.MORE || currentTab == MainTab.COMPLETED_TASKS,
-					onClick = { currentTab = MainTab.MORE },
+					selected = currentRoute == Route.NormalRoute.MoreRoute ||
+							currentRoute == Route.NormalRoute.TaskCompletedRoute,
+					onClick = {
+						if (currentRoute == Route.NormalRoute.TaskCompletedRoute) {
+							backStack.removeLastOrNull()
+							return@NavigationBarItem
+						}
+
+						if (currentRoute != Route.NormalRoute.MoreRoute) {
+							backStack.clear()
+							backStack.add(Route.NormalRoute.MoreRoute)
+						}
+					},
 					icon = {
 						Icon(
 							painter = painterResource(R.drawable.ic_more),
@@ -152,21 +184,52 @@ fun MainContent(dataStore: AppDataStore) {
 			}
 		}
 	) { innerPadding ->
-		Box(
+		val isSubRoute = currentRoute == Route.NormalRoute.TaskCompletedRoute
+
+		NavDisplay(
+			backStack = backStack,
+			onBack = { backStack.removeLastOrNull() },
+			entryProvider = entryProvider {
+				entry<Route.NormalRoute.TaskRoute> {
+					TaskScreen()
+				}
+
+				entry<Route.NormalRoute.RoutineRoute> {
+					RoutineScreen()
+				}
+
+				entry<Route.NormalRoute.MoreRoute> {
+					MoreScreen(
+						goToCompletedTasksFragment = {
+							backStack.add(Route.NormalRoute.TaskCompletedRoute)
+						}
+					)
+				}
+
+				entry<Route.NormalRoute.TaskCompletedRoute> {
+					TaskCompletedScreen()
+				}
+			},
 			modifier = Modifier
 				.fillMaxSize()
-				.padding(innerPadding)
-		) {
-			when (currentTab) {
-				MainTab.TASK -> TaskScreen()
-				MainTab.ROUTINE -> RoutineScreen()
-				MainTab.MORE -> MoreScreen(
-					goToCompletedTasksFragment = {
-						currentTab = MainTab.COMPLETED_TASKS
-					}
-				)
-				MainTab.COMPLETED_TASKS -> TaskCompletedScreen()
+				.padding(innerPadding),
+			transitionSpec = {
+				if (isSubRoute) {
+					slideInHorizontally(initialOffsetX = { it }) togetherWith slideOutHorizontally(targetOffsetX = { -it })
+				} else {
+					fadeIn() togetherWith fadeOut()
+				}
+			},
+			popTransitionSpec = {
+				if (isSubRoute) {
+					slideInHorizontally(initialOffsetX = { -it }) togetherWith slideOutHorizontally(targetOffsetX = { it })
+				} else {
+					fadeIn() togetherWith fadeOut()
+				}
+			},
+			predictivePopTransitionSpec = {
+				slideInHorizontally(initialOffsetX = { -it }) togetherWith slideOutHorizontally(targetOffsetX = { it })
 			}
-		}
+		)
 	}
 }

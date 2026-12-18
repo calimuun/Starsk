@@ -54,19 +54,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.calimuun.tasky.utils.AppDataStore
 import com.calimuun.tasky.utils.OptionRow
 import com.calimuun.tasky.utils.TaskyDialogPopup
 import com.calimuun.tasky.utils.TaskyTheme
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
 fun OnboardingScreen(
-	onOnboardingFinish: (String) -> Unit
+	onOnboardingFinish: () -> Unit
 ) {
 	val context = LocalContext.current
 	val coroutineScope = rememberCoroutineScope()
 	val pagerState = rememberPagerState(pageCount = { 5 })
 	val username = rememberTextFieldState()
+	val dataStore = AppDataStore(context)
 
 	val permissionAlreadyGrantedText = stringResource(R.string.permission_already_granted)
 	var showRationaleDialog by remember { mutableStateOf(false) }
@@ -153,8 +156,10 @@ fun OnboardingScreen(
 				)
 
 				4 -> FinalOnboardingPage(
-					onOnboardingFinish = { onOnboardingFinish(username.text.toString()) },
-					username = username
+					username = username,
+					coroutineScope = coroutineScope,
+					dataStore = dataStore,
+					onOnboardingFinish = onOnboardingFinish
 				)
 			}
 		}
@@ -213,7 +218,7 @@ fun OnboardingScreen(
 }
 
 @Composable
-fun NormalOnboardingPage(
+private fun NormalOnboardingPage(
 	title: String,
 	description: String,
 	iconResId: Int
@@ -248,7 +253,7 @@ fun NormalOnboardingPage(
 }
 
 @Composable
-fun PermissionOnboardingPage(
+private fun PermissionOnboardingPage(
 	onRequestNotificationPermission: () -> Unit,
 	onRequestAlarmPermission: () -> Unit
 ) {
@@ -296,10 +301,14 @@ fun PermissionOnboardingPage(
 }
 
 @Composable
-fun FinalOnboardingPage(
-	onOnboardingFinish: () -> Unit,
-	username: TextFieldState
+private fun FinalOnboardingPage(
+	username: TextFieldState,
+	coroutineScope: CoroutineScope,
+	dataStore: AppDataStore,
+	onOnboardingFinish: () -> Unit
 ) {
+	val userPlaceholder = stringResource(R.string.user_placeholder)
+
 	Column(
 		modifier = Modifier.fillMaxSize(),
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -321,7 +330,15 @@ fun FinalOnboardingPage(
 		Spacer(Modifier.height(32.dp))
 
 		Button(
-			onClick = onOnboardingFinish
+			onClick = {
+				val username = username.text.toString()
+				coroutineScope.launch {
+					val realUsername = username.ifBlank { userPlaceholder }
+					dataStore.setUsername(realUsername.trim())
+					dataStore.setFirstTime(false)
+					onOnboardingFinish()
+				}
+			}
 		) {
 			Text(text = stringResource(R.string.onboard_last_page_button_text))
 		}

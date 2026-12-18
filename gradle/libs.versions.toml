@@ -12,6 +12,7 @@ composeBom = "2026.12.00"
 viewmodelCompose = "2.11.1"
 kotlin = "2.5.0"
 nav3core = "1.2.2"
+serialization = "2.5.0"
 
 [libraries]
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -40,3 +41,4 @@ konfetti-compose = { module = "nl.dionsegijn:konfetti-compose", version.ref = "k
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "serialization"}
