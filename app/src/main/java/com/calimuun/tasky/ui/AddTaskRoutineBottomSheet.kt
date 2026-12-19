@@ -36,8 +36,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.calimuun.tasky.App
 import com.calimuun.tasky.R
+import com.calimuun.tasky.database.AppDatabase
 import com.calimuun.tasky.database.RoutineEntity
 import com.calimuun.tasky.database.TaskEntity
 import com.calimuun.tasky.utils.TimeDatePicker
@@ -50,6 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -61,6 +62,8 @@ import java.time.ZoneOffset
 fun AddTaskBottomSheet(
 	onDismiss: () -> Unit,
 	viewModel: TaskViewModel,
+	dataStore: AppDataStore = koinInject(),
+	db: AppDatabase = koinInject()
 ) {
 	val taskTitle = rememberTextFieldState()
 	val taskDescription = rememberTextFieldState()
@@ -189,8 +192,6 @@ fun AddTaskBottomSheet(
 				FilledTonalButton(
 					enabled = canSave,
 					onClick = {
-						val dataStore = AppDataStore(context)
-
 						coroutineScope.launch {
 							if (selectedTime != null && selectedDate == null) {
 								selectedDate = LocalDate.now()
@@ -217,7 +218,6 @@ fun AddTaskBottomSheet(
 
 							if (selectedTime != null) {
 								withContext(Dispatchers.IO) {
-									val db = (context.applicationContext as App).database
 									AlarmScheduler.rescheduleNext(context, db)
 								}
 							}
@@ -275,6 +275,7 @@ fun AddTaskBottomSheet(
 fun AddRoutineBottomSheet(
 	onDismiss: () -> Unit,
 	viewModel: RoutineViewModel,
+	db: AppDatabase = koinInject()
 ) {
 	val routineTitle = rememberTextFieldState()
 	val routineDescription = rememberTextFieldState()
@@ -379,7 +380,6 @@ fun AddRoutineBottomSheet(
 							viewModel.insertRoutine(newTask)
 
 							withContext(Dispatchers.IO) {
-								val db = (context.applicationContext as App).database
 								AlarmScheduler.rescheduleNext(context, db)
 							}
 

@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.calimuun.tasky.database.RoutineEntity
 import com.calimuun.tasky.ui.AddRoutineBottomSheet
 import com.calimuun.tasky.ui.EditItemBottomSheet
@@ -42,26 +41,19 @@ import com.calimuun.tasky.utils.formatTaskDateTime
 import com.calimuun.tasky.utils.isDelayed
 import com.calimuun.tasky.utils.rememberCurrentDateTime
 import com.calimuun.tasky.viewmodel.RoutineViewModel
-import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
 import nl.dionsegijn.konfetti.compose.KonfettiView
 import nl.dionsegijn.konfetti.compose.rememberKonfettiState
 import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import nl.dionsegijn.konfetti.core.models.Shape
+import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
 @Composable
 fun RoutineScreen(
-	viewModel: RoutineViewModel = run {
-		val db = (LocalContext.current.applicationContext as App).database
-		viewModel(
-			factory = RoutineViewModelFactory(
-				db.routineDao()
-			)
-		)
-	}
+	viewModel: RoutineViewModel = koinViewModel()
 ) {
 	val routines by viewModel.allRoutines.collectAsState()
 	val context = LocalContext.current

@@ -3,6 +3,7 @@ plugins {
 	alias(libs.plugins.kotlin.ksp)
 	alias(libs.plugins.kotlin.compose)
 	alias(libs.plugins.serialization)
+	alias(libs.plugins.koin.compiler)
 }
 
 android {
@@ -62,6 +63,9 @@ dependencies {
 	implementation(libs.navigation3.ui)
 
 	implementation(libs.konfetti.compose) // https://github.com/DanielMartinus/Konfetti
+
+	implementation(libs.koin)
+	implementation(libs.koin.compose)
 
 	debugImplementation(libs.compose.ui.tooling)
 

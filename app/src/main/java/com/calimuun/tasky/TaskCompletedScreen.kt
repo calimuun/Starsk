@@ -12,29 +12,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.calimuun.tasky.database.TaskRepository
 import com.calimuun.tasky.ui.EmptyWarning
 import com.calimuun.tasky.ui.TaskRoutineCard
 import com.calimuun.tasky.utils.formatTaskDateTime
 import com.calimuun.tasky.viewmodel.TaskCompletedViewModel
-import com.calimuun.tasky.viewmodel.TaskCompletedViewModelFactory
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun TaskCompletedScreen(
-	viewModel: TaskCompletedViewModel = run {
-		val db = (LocalContext.current.applicationContext as App).database
-		val repository = TaskRepository(db, db.taskDao(), db.taskCompletedDao())
-		viewModel(
-			factory = TaskCompletedViewModelFactory(
-				db.taskCompletedDao(),
-				repository
-			)
-		)
-	}
+	viewModel: TaskCompletedViewModel = koinViewModel()
 ) {
 	val completedTasks by viewModel.allCompletedTasks.collectAsState()
 

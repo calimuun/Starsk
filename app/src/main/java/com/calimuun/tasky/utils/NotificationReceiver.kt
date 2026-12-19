@@ -14,11 +14,15 @@ import com.calimuun.tasky.database.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /*
 * This class receives the notifications from the AlarmScheduler and builds them to send to the user
 * */
-class NotificationReceiver: BroadcastReceiver() {
+class NotificationReceiver: BroadcastReceiver(), KoinComponent {
+	private val db: AppDatabase by inject()
+
 	override fun onReceive(context: Context, intent: Intent) {
 		val title = intent.getStringExtra("TITLE")
 		val description = intent.getStringExtra("DESC")
@@ -46,7 +50,6 @@ class NotificationReceiver: BroadcastReceiver() {
 		val pendingResult = goAsync()
 		CoroutineScope(Dispatchers.IO).launch {
 			try {
-				val db = AppDatabase.getDatabase(context)
 				AlarmScheduler.rescheduleNext(context, db)
 			} finally {
 				pendingResult.finish()

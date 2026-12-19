@@ -13,6 +13,8 @@ viewmodelCompose = "2.11.1"
 kotlin = "2.5.0"
 nav3core = "1.2.2"
 serialization = "2.5.0"
+koin = "4.2.2"
+koinPlugin = "1.2.4"
 
 [libraries]
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -37,8 +39,12 @@ navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref =
 
 konfetti-compose = { module = "nl.dionsegijn:konfetti-compose", version.ref = "konfetti" } # https://github.com/DanielMartinus/Konfetti
 
+koin = { module = "io.insert-koin:koin-android", version.ref = "koin" } # https://insert-koin.io/
+koin-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" } # https://insert-koin.io/
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "serialization"}
+koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koinPlugin" } # https://insert-koin.io/

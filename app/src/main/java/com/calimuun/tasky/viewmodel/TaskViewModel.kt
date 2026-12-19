@@ -13,13 +13,12 @@ import kotlinx.coroutines.launch
 /*
 * This is a ViewModel
 * This will execute the DAO functions and has a flow list to observe the changes to the database
-* Also, it's attached to the lifecycle of the activity or fragment
+* Also, it's attached to the lifecycle of the activity, fragment or composable
 * */
 class TaskViewModel(
 	private val dao: TaskDao,
 	private val repository: TaskRepository
 ) : ViewModel() {
-
 	val allTasks: StateFlow<List<TaskEntity>> = dao.getAllTasks()
 		.stateIn(
 			scope = viewModelScope,

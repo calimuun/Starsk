@@ -16,7 +16,6 @@ private val Context.dataStore by preferencesDataStore("settings")
 * This will be used for saving the username, default alarm time and if it's the first time the user is using the app
 * */
 class AppDataStore(val context: Context) {
-
 	private val dataStore = context.dataStore
 
 	companion object {

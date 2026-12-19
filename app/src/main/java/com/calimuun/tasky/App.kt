@@ -5,11 +5,15 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.calimuun.tasky.database.AppDatabase
+import com.calimuun.tasky.utils.koinModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.startKoin
 
 /*
 * An Application class is a class that represents the application as a whole
 * It is used here for storing an instance of the database,
-* initiate Material You (Material 3) integration
+* start Koin dependency injector
 * and create a notification channel
 * */
 class App: Application() {
@@ -19,6 +23,12 @@ class App: Application() {
 	override fun onCreate() {
 		super.onCreate()
 		createNotificationChannel(getString(R.string.task_title), getString(R.string.notification_task_channel_description))
+
+		startKoin {
+			androidLogger()
+			androidContext(this@App)
+			modules(koinModule)
+		}
 	}
 
 	@SuppressLint("ServiceCast")

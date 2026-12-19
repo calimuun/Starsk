@@ -31,9 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.calimuun.tasky.database.TaskEntity
-import com.calimuun.tasky.database.TaskRepository
 import com.calimuun.tasky.ui.AddTaskBottomSheet
 import com.calimuun.tasky.ui.EditItemBottomSheet
 import com.calimuun.tasky.ui.EmptyWarning
@@ -43,12 +41,12 @@ import com.calimuun.tasky.utils.formatTaskDateTime
 import com.calimuun.tasky.utils.isDelayed
 import com.calimuun.tasky.utils.rememberCurrentDateTime
 import com.calimuun.tasky.viewmodel.TaskViewModel
-import com.calimuun.tasky.viewmodel.TaskViewModelFactory
 import nl.dionsegijn.konfetti.compose.KonfettiView
 import nl.dionsegijn.konfetti.compose.rememberKonfettiState
 import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import nl.dionsegijn.konfetti.core.models.Shape
+import org.koin.androidx.compose.koinViewModel
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -56,16 +54,7 @@ import java.util.concurrent.TimeUnit
 
 @Composable
 fun TaskScreen(
-	viewModel: TaskViewModel = run {
-		val db = (LocalContext.current.applicationContext as App).database
-		val repository = TaskRepository(db, db.taskDao(), db.taskCompletedDao())
-		viewModel(
-			factory = TaskViewModelFactory(
-				db.taskDao(),
-				repository
-			)
-		)
-	}
+	viewModel: TaskViewModel = koinViewModel()
 ) {
 	val tasks by viewModel.allTasks.collectAsState()
 	val context = LocalContext.current

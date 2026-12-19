@@ -40,17 +40,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.calimuun.tasky.database.TaskRepository
 import com.calimuun.tasky.utils.OptionRow
 import com.calimuun.tasky.utils.TaskyDialogPopup
 import com.calimuun.tasky.utils.TaskyTheme
 import com.calimuun.tasky.utils.TimeDatePicker
 import com.calimuun.tasky.utils.AppDataStore
 import com.calimuun.tasky.viewmodel.RoutineViewModel
-import com.calimuun.tasky.viewmodel.RoutineViewModelFactory
 import com.calimuun.tasky.viewmodel.TaskViewModel
-import com.calimuun.tasky.viewmodel.TaskViewModelFactory
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import android.app.AlarmManager
@@ -65,15 +61,21 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.calimuun.tasky.database.AppDatabase
 import com.calimuun.tasky.utils.AlarmScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 private enum class DialogType { TASK, ROUTINE }
 
 @Composable
 fun MoreScreen(
-	goToCompletedTasksFragment: () -> Unit
+	goToCompletedTasksFragment: () -> Unit,
+	dataStore: AppDataStore = koinInject(),
+	taskViewModel: TaskViewModel = koinViewModel(),
+	routineViewModel: RoutineViewModel = koinViewModel()
 ) {
 	Column(
 		modifier = Modifier
@@ -85,23 +87,6 @@ fun MoreScreen(
 			)
 	) {
 		val context = LocalContext.current
-		val db = (context.applicationContext as App).database
-		val dataStore = remember { AppDataStore(context) }
-
-		val taskViewModel: TaskViewModel = viewModel(
-			factory = TaskViewModelFactory(
-				db.taskDao(),
-				TaskRepository(
-					db,
-					db.taskDao(),
-					db.taskCompletedDao()
-				)
-			)
-		)
-
-		val routineViewModel: RoutineViewModel = viewModel(
-			factory = RoutineViewModelFactory(db.routineDao())
-		)
 
 		val lifecycleOwner = LocalLifecycleOwner.current
 		var permissionCheckTrigger by remember { mutableIntStateOf(0) }
@@ -253,7 +238,7 @@ fun MoreScreen(
 				dismissAction = { showChangeUsernameDialog = false }
 			)
 		}
-		
+
 		if (showChangeDefaultNotificationTimeDialog) {
 			val dismissAction = {
 				showChangeDefaultNotificationTimeDialog = false
@@ -348,7 +333,8 @@ private fun ShowDeleteAllItemsDialog(
 	dialogFor: DialogType,
 	taskViewModel: TaskViewModel,
 	routineViewModel: RoutineViewModel,
-	dismissAction: () -> Unit
+	dismissAction: () -> Unit,
+	db: AppDatabase = koinInject()
 ) {
 	var positiveAction: () -> Unit
 	var dialogTitle: String
@@ -356,7 +342,6 @@ private fun ShowDeleteAllItemsDialog(
 	val deletionCompletedText = stringResource(R.string.deletion_completed)
 	val coroutineScope = rememberCoroutineScope()
 	val context = LocalContext.current
-	val db = (context.applicationContext as App).database
 
 	when (dialogFor) {
 		DialogType.TASK -> {
@@ -527,6 +512,8 @@ private fun openExactAlarmSettings(context: Context) {
 @Composable
 fun PreviewMoreScreen() {
 	TaskyTheme {
-		MoreScreen {}
+		MoreScreen(
+			goToCompletedTasksFragment = {}
+		)
 	}
 }

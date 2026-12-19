@@ -60,16 +60,17 @@ import com.calimuun.tasky.utils.TaskyDialogPopup
 import com.calimuun.tasky.utils.TaskyTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 @Composable
 fun OnboardingScreen(
-	onOnboardingFinish: () -> Unit
+	onOnboardingFinish: () -> Unit,
+	dataStore: AppDataStore = koinInject()
 ) {
 	val context = LocalContext.current
 	val coroutineScope = rememberCoroutineScope()
 	val pagerState = rememberPagerState(pageCount = { 5 })
 	val username = rememberTextFieldState()
-	val dataStore = AppDataStore(context)
 
 	val permissionAlreadyGrantedText = stringResource(R.string.permission_already_granted)
 	var showRationaleDialog by remember { mutableStateOf(false) }
