@@ -32,9 +32,16 @@ class TaskViewModel(
 		}
 	}
 
-	fun deleteAllTasks() {
+	fun deleteBothTasks() {
 		viewModelScope.launch {
 			repository.deleteAllTasks()
+		}
+	}
+
+	fun deleteAllTasks() {
+		viewModelScope.launch {
+			dao.deleteAllTasks()
+			dao.resetId()
 		}
 	}
 

@@ -63,19 +63,21 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.utils.AlarmScheduler
 import com.calimuun.starsk.utils.StarskTheme
+import com.calimuun.starsk.viewmodel.TaskCompletedViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
-private enum class DialogType { TASK, ROUTINE }
+private enum class DialogType { TASK, ROUTINE, COMPLETED_TASK, BOTH_TASKS }
 
 @Composable
 fun MoreScreen(
 	goToCompletedTasksFragment: () -> Unit,
 	dataStore: StarskDataStore = koinInject(),
 	taskViewModel: TaskViewModel = koinViewModel(),
-	routineViewModel: RoutineViewModel = koinViewModel()
+	routineViewModel: RoutineViewModel = koinViewModel(),
+	taskCompletedViewModel: TaskCompletedViewModel = koinViewModel()
 ) {
 	Column(
 		modifier = Modifier
@@ -201,10 +203,36 @@ fun MoreScreen(
 
 				OptionRow(
 					mainIconResId = R.drawable.ic_delete_forever,
-					name = stringResource(id = R.string.delete_all_tasks_option),
+					name = stringResource(id = R.string.delete_all_pending_tasks_option),
 					onClick = {
 						showDeleteAllItemsDialog = true
 						dialogFor = DialogType.TASK
+					}
+				)
+
+				HorizontalDivider(
+					color = MaterialTheme.colorScheme.surface
+				)
+
+				OptionRow(
+					mainIconResId = R.drawable.ic_delete_forever,
+					name = stringResource(id = R.string.delete_all_completed_tasks_option),
+					onClick = {
+						showDeleteAllItemsDialog = true
+						dialogFor = DialogType.COMPLETED_TASK
+					}
+				)
+
+				HorizontalDivider(
+					color = MaterialTheme.colorScheme.surface
+				)
+
+				OptionRow(
+					mainIconResId = R.drawable.ic_delete_forever,
+					name = stringResource(id = R.string.delete_both_tasks_option),
+					onClick = {
+						showDeleteAllItemsDialog = true
+						dialogFor = DialogType.BOTH_TASKS
 					}
 				)
 
@@ -228,6 +256,7 @@ fun MoreScreen(
 				dialogFor = dialogFor,
 				taskViewModel = taskViewModel,
 				routineViewModel = routineViewModel,
+				taskCompletedViewModel = taskCompletedViewModel,
 				dismissAction = { showDeleteAllItemsDialog = false }
 			)
 		}
@@ -333,6 +362,7 @@ private fun ShowDeleteAllItemsDialog(
 	dialogFor: DialogType,
 	taskViewModel: TaskViewModel,
 	routineViewModel: RoutineViewModel,
+	taskCompletedViewModel: TaskCompletedViewModel,
 	dismissAction: () -> Unit,
 	db: StarskRoomDatabase = koinInject()
 ) {
@@ -356,8 +386,8 @@ private fun ShowDeleteAllItemsDialog(
 				}
 				dismissAction()
 			}
-			dialogTitle = stringResource(R.string.delete_all_tasks_title)
-			dialogMessage = stringResource(R.string.delete_all_tasks_message)
+			dialogTitle = stringResource(R.string.delete_all_pending_tasks_title)
+			dialogMessage = stringResource(R.string.delete_all_pending_tasks_message)
 		}
 
 		DialogType.ROUTINE -> {
@@ -374,6 +404,38 @@ private fun ShowDeleteAllItemsDialog(
 			}
 			dialogTitle = stringResource(R.string.delete_all_routines_title)
 			dialogMessage = stringResource(R.string.delete_all_routines_message)
+		}
+
+		DialogType.COMPLETED_TASK -> {
+			positiveAction = {
+				coroutineScope.launch {
+					taskCompletedViewModel.deleteAllCompletedTasks()
+
+					withContext(Dispatchers.IO) {
+						AlarmScheduler.rescheduleNext(context, db)
+					}
+					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
+				}
+				dismissAction()
+			}
+			dialogTitle = stringResource(R.string.delete_all_completed_tasks_title)
+			dialogMessage = stringResource(R.string.delete_all_completed_tasks_message)
+		}
+
+		DialogType.BOTH_TASKS -> {
+			positiveAction = {
+				coroutineScope.launch {
+					taskViewModel.deleteBothTasks()
+
+					withContext(Dispatchers.IO) {
+						AlarmScheduler.rescheduleNext(context, db)
+					}
+					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
+				}
+				dismissAction()
+			}
+			dialogTitle = stringResource(R.string.delete_both_tasks_title)
+			dialogMessage = stringResource(R.string.delete_both_tasks_message)
 		}
 	}
 

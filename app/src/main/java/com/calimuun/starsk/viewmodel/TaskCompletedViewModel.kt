@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 * Also, it's attached to the lifecycle of the activity, fragment or composable
 * */
 class TaskCompletedViewModel(
-	dao: TaskCompletedDao,
+	private val dao: TaskCompletedDao,
 	private val repository: TaskRepository
 ) : ViewModel() {
 
@@ -26,9 +26,17 @@ class TaskCompletedViewModel(
 			started = SharingStarted.WhileSubscribed(5000),
 			initialValue = emptyList()
 		)
+
 	fun uncompleteTask(task: TaskCompletedEntity) {
 		viewModelScope.launch {
 			repository.uncompleteTask(task)
+		}
+	}
+
+	fun deleteAllCompletedTasks() {
+		viewModelScope.launch {
+			dao.deleteAllCompletedTasks()
+			dao.resetId()
 		}
 	}
 }

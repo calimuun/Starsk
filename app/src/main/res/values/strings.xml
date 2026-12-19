@@ -15,7 +15,7 @@
 	<string name="required_input_error">This input is required</string>
 	<string name="time_past_error">It\'s not possible to select past time</string>
 	<string name="completed_tasks_option">See completed tasks</string>
-	<string name="delete_all_tasks_option">Delete all tasks</string>
+	<string name="delete_both_tasks_option">Delete all tasks</string>
 	<string name="delete_all_routines_option">Delete all routines</string>
 	<string name="app_description">A task and routine manager</string>
 	<string name="version">VERSION: v%1$s</string>
@@ -26,9 +26,9 @@
 	<string name="good_afternoon">Good afternoon</string>
 	<string name="good_night">Good night</string>
 	<string name="user_placeholder">User</string>
-	<string name="delete_all_tasks_title">Delete all tasks?</string>
+	<string name="delete_both_tasks_title">Delete all tasks?</string>
 	<string name="delete_all_routines_title">Delete all routines?</string>
-	<string name="delete_all_tasks_message">All pending and completed tasks will be deleted permanently!</string>
+	<string name="delete_both_tasks_message">All pending and completed tasks will be deleted permanently!</string>
 	<string name="delete_all_routines_message">All set routines will be deleted permanently!</string>
 	<string name="cancel">Cancel</string>
 	<string name="delete">Delete</string>
@@ -63,4 +63,10 @@
 	<string name="remove_date">Remove date</string>
 	<string name="remove_time">Remove time</string>
 	<string name="onboard_permission_page_text_2">To make notifications to work, you need to grant these permissions:</string>
+	<string name="delete_all_completed_tasks_option">Delete all completed tasks</string>
+	<string name="delete_all_completed_tasks_message">All completed tasks will be deleted permanently!</string>
+	<string name="delete_all_completed_tasks_title">Delete all completed tasks?</string>
+	<string name="delete_all_pending_tasks_option">Delete all pending tasks</string>
+	<string name="delete_all_pending_tasks_title">Delete all pending tasks?</string>
+	<string name="delete_all_pending_tasks_message">All pending tasks will be deleted permanently!</string>
 </resources>
