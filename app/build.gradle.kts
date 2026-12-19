@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-	namespace = "com.calimuun.tasky"
+	namespace = "com.calimuun.starsk"
 	compileSdk {
 		version = release(37) {
 			minorApiLevel = 2
@@ -15,7 +15,7 @@ android {
 	}
 
 	defaultConfig {
-		applicationId = "com.calimuun.tasky"
+		applicationId = "com.calimuun.starsk"
 		minSdk = 26
 		targetSdk = 37
 		versionCode = 1

@@ -1,5 +1,5 @@
 <resources>
-	<string name="app_name" translatable="false">Tasky</string>
+	<string name="app_name" translatable="false">Starsk</string>
 	<string name="task_title">Task</string>
 	<string name="routine_title">Routine</string>
 	<string name="more_title">More</string>
