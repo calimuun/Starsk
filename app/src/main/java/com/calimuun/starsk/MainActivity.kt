@@ -30,8 +30,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.calimuun.starsk.ui.Route
-import com.calimuun.starsk.utils.TaskyTheme
-import com.calimuun.starsk.utils.AppDataStore
+import com.calimuun.starsk.utils.StarskDataStore
+import com.calimuun.starsk.utils.StarskTheme
 import java.time.LocalTime
 
 class MainActivity : ComponentActivity() {
@@ -40,9 +40,9 @@ class MainActivity : ComponentActivity() {
 		super.onCreate(savedInstanceState)
 
 		setContent {
-			TaskyTheme {
+			StarskTheme {
 				val context = LocalContext.current
-				val dataStore = remember { AppDataStore(context) }
+				val dataStore = remember { StarskDataStore(context) }
 				val isFirstTime by dataStore.isFirstTime().collectAsState(initial = null)
 
 				splashScreen.setKeepOnScreenCondition { isFirstTime == null }
@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainApp(
-	dataStore: AppDataStore,
+	dataStore: StarskDataStore,
 	isFirstTime: Boolean?
 ) {
 	if (isFirstTime != null) {
@@ -89,7 +89,7 @@ fun MainApp(
 
 @Composable
 fun MainContent(
-	dataStore: AppDataStore
+	dataStore: StarskDataStore
 ) {
 	val backStack = rememberNavBackStack(Route.NormalRoute.TaskRoute)
 

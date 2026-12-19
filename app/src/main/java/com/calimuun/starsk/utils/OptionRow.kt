@@ -46,7 +46,7 @@ fun OptionRow(
 
 		if (hasAsideIcon) {
 			Icon(
-				painter = painterResource(id = R.drawable.ic_chevron_right), // TODO: remover e usar Icon
+				painter = painterResource(id = R.drawable.ic_chevron_right),
 				contentDescription = null,
 				tint = MaterialTheme.colorScheme.onSurface
 			)

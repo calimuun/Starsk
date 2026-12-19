@@ -38,13 +38,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import com.calimuun.starsk.R
-import com.calimuun.starsk.database.AppDatabase
+import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.RoutineEntity
 import com.calimuun.starsk.database.TaskEntity
 import com.calimuun.starsk.utils.TimeDatePicker
 import com.calimuun.starsk.utils.formatTaskDateTime
 import com.calimuun.starsk.utils.AlarmScheduler
-import com.calimuun.starsk.utils.AppDataStore
+import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.viewmodel.RoutineViewModel
 import com.calimuun.starsk.viewmodel.TaskViewModel
 import kotlinx.coroutines.Dispatchers
@@ -69,8 +69,8 @@ fun EditItemBottomSheet(
 	itemDate: LocalDate?,
 	itemTime: LocalTime?,
 	viewModel: ViewModel,
-	dataStore: AppDataStore = koinInject(),
-	db: AppDatabase = koinInject()
+	dataStore: StarskDataStore = koinInject(),
+	db: StarskRoomDatabase = koinInject()
 ) {
 	val itemTitle = rememberTextFieldState(
 		initialText = itemTitle

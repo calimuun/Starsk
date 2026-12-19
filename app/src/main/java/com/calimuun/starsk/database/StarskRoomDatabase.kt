@@ -18,7 +18,7 @@ import androidx.room.TypeConverters
 	exportSchema = false
 )
 @TypeConverters(Converters::class) // this defines what class is responsible for converting unsupported data types
-abstract class AppDatabase : RoomDatabase() {
+abstract class StarskRoomDatabase : RoomDatabase() {
 	abstract fun taskDao(): TaskDao
 	abstract fun routineDao(): RoutineDao
 	abstract fun taskCompletedDao(): TaskCompletedDao
@@ -30,14 +30,14 @@ abstract class AppDatabase : RoomDatabase() {
 	* */
 	companion object {
 		@Volatile
-		private var INSTANCE : AppDatabase? = null
+		private var INSTANCE : StarskRoomDatabase? = null
 
-		fun getDatabase(context: Context): AppDatabase {
+		fun getDatabase(context: Context): StarskRoomDatabase {
 			return INSTANCE ?: synchronized(this) {
 				val instance = Room.databaseBuilder(
 					context.applicationContext,
-					AppDatabase::class.java,
-					"app_database"
+					StarskRoomDatabase::class.java,
+					"starsk_db"
 				).build()
 				INSTANCE = instance
 				instance

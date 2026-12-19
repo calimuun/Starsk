@@ -1,6 +1,6 @@
 package com.calimuun.starsk.utils
 
-import com.calimuun.starsk.database.AppDatabase
+import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.TaskRepository
 import com.calimuun.starsk.viewmodel.RoutineViewModel
 import com.calimuun.starsk.viewmodel.TaskCompletedViewModel
@@ -11,11 +11,11 @@ import org.koin.plugin.module.dsl.single
 import org.koin.plugin.module.dsl.viewModel
 
 val koinModule = module {
-	single<AppDataStore>()
-	single { AppDatabase.getDatabase(androidContext()) }
-	single { get<AppDatabase>().taskDao() }
-	single { get<AppDatabase>().routineDao() }
-	single { get<AppDatabase>().taskCompletedDao() }
+	single<StarskDataStore>()
+	single { StarskRoomDatabase.getDatabase(androidContext()) }
+	single { get<StarskRoomDatabase>().taskDao() }
+	single { get<StarskRoomDatabase>().routineDao() }
+	single { get<StarskRoomDatabase>().taskCompletedDao() }
 	single<TaskRepository>()
 
 	viewModel<TaskViewModel>()

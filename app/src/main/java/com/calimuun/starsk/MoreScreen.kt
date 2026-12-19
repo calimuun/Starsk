@@ -41,10 +41,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.calimuun.starsk.utils.OptionRow
-import com.calimuun.starsk.utils.TaskyDialogPopup
-import com.calimuun.starsk.utils.TaskyTheme
+import com.calimuun.starsk.utils.DialogPopup
 import com.calimuun.starsk.utils.TimeDatePicker
-import com.calimuun.starsk.utils.AppDataStore
+import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.viewmodel.RoutineViewModel
 import com.calimuun.starsk.viewmodel.TaskViewModel
 import kotlinx.coroutines.launch
@@ -61,8 +60,9 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.calimuun.starsk.database.AppDatabase
+import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.utils.AlarmScheduler
+import com.calimuun.starsk.utils.StarskTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
@@ -73,7 +73,7 @@ private enum class DialogType { TASK, ROUTINE }
 @Composable
 fun MoreScreen(
 	goToCompletedTasksFragment: () -> Unit,
-	dataStore: AppDataStore = koinInject(),
+	dataStore: StarskDataStore = koinInject(),
 	taskViewModel: TaskViewModel = koinViewModel(),
 	routineViewModel: RoutineViewModel = koinViewModel()
 ) {
@@ -251,7 +251,7 @@ fun MoreScreen(
 		}
 
 		if (showPermissionRationaleDialog) {
-			TaskyDialogPopup(
+			DialogPopup(
 				title = stringResource(R.string.notifications_permission),
 				icon = painterResource(id = R.drawable.ic_notifications),
 				positiveButtonText = stringResource(R.string.notifications_permission_rationale_positive),
@@ -334,7 +334,7 @@ private fun ShowDeleteAllItemsDialog(
 	taskViewModel: TaskViewModel,
 	routineViewModel: RoutineViewModel,
 	dismissAction: () -> Unit,
-	db: AppDatabase = koinInject()
+	db: StarskRoomDatabase = koinInject()
 ) {
 	var positiveAction: () -> Unit
 	var dialogTitle: String
@@ -377,7 +377,7 @@ private fun ShowDeleteAllItemsDialog(
 		}
 	}
 
-	TaskyDialogPopup(
+	DialogPopup(
 		title = dialogTitle,
 		positiveButtonText = stringResource(R.string.delete),
 		negativeButtonText = stringResource(R.string.cancel),
@@ -393,7 +393,7 @@ private fun ShowDeleteAllItemsDialog(
 
 @Composable
 private fun ShowChangeUsernameDialog(
-	dataStore: AppDataStore,
+	dataStore: StarskDataStore,
 	dismissAction: () -> Unit
 ) {
 	val coroutineScope = rememberCoroutineScope()
@@ -419,7 +419,7 @@ private fun ShowChangeUsernameDialog(
 		}
 	}
 
-	TaskyDialogPopup(
+	DialogPopup(
         title = stringResource(R.string.change_username_option),
         icon = painterResource(id = R.drawable.ic_person),
         positiveButtonText = stringResource(R.string.change),
@@ -450,7 +450,7 @@ private fun ShowChangeUsernameDialog(
 
 @Composable
 private fun ShowChangeNotificationTimeDialog(
-	dataStore: AppDataStore,
+	dataStore: StarskDataStore,
 	dismissAction: () -> Unit
 ) {
 	val coroutineScope = rememberCoroutineScope()
@@ -511,7 +511,7 @@ private fun openExactAlarmSettings(context: Context) {
 )
 @Composable
 fun PreviewMoreScreen() {
-	TaskyTheme {
+	StarskTheme {
 		MoreScreen(
 			goToCompletedTasksFragment = {}
 		)

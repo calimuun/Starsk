@@ -45,7 +45,7 @@ object TimeDatePicker {
 
 		var isTimePicker by remember { mutableStateOf(true) }
 
-		TaskyDialogPopup(
+		DialogPopup(
 			title = stringResource(R.string.time_picker_title),
 			positiveButtonText = stringResource(R.string.confirm),
 			positiveButtonAction = { onConfirm(timePickerState) },

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
 @Composable
-fun TaskyDialogPopup(
+fun DialogPopup(
     title: String,
     icon: Painter? = null,
     positiveButtonText: String,

@@ -37,13 +37,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.calimuun.starsk.R
-import com.calimuun.starsk.database.AppDatabase
+import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.RoutineEntity
 import com.calimuun.starsk.database.TaskEntity
 import com.calimuun.starsk.utils.TimeDatePicker
 import com.calimuun.starsk.utils.formatTaskDateTime
 import com.calimuun.starsk.utils.AlarmScheduler
-import com.calimuun.starsk.utils.AppDataStore
+import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.viewmodel.RoutineViewModel
 import com.calimuun.starsk.viewmodel.TaskViewModel
 import kotlinx.coroutines.Dispatchers
@@ -62,8 +62,8 @@ import java.time.ZoneOffset
 fun AddTaskBottomSheet(
 	onDismiss: () -> Unit,
 	viewModel: TaskViewModel,
-	dataStore: AppDataStore = koinInject(),
-	db: AppDatabase = koinInject()
+	dataStore: StarskDataStore = koinInject(),
+	db: StarskRoomDatabase = koinInject()
 ) {
 	val taskTitle = rememberTextFieldState()
 	val taskDescription = rememberTextFieldState()
@@ -275,7 +275,7 @@ fun AddTaskBottomSheet(
 fun AddRoutineBottomSheet(
 	onDismiss: () -> Unit,
 	viewModel: RoutineViewModel,
-	db: AppDatabase = koinInject()
+	db: StarskRoomDatabase = koinInject()
 ) {
 	val routineTitle = rememberTextFieldState()
 	val routineDescription = rememberTextFieldState()

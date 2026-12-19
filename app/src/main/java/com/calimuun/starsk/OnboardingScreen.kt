@@ -54,10 +54,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.calimuun.starsk.utils.AppDataStore
+import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.utils.OptionRow
-import com.calimuun.starsk.utils.TaskyDialogPopup
-import com.calimuun.starsk.utils.TaskyTheme
+import com.calimuun.starsk.utils.StarskTheme
+import com.calimuun.starsk.utils.DialogPopup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -65,7 +65,7 @@ import org.koin.compose.koinInject
 @Composable
 fun OnboardingScreen(
 	onOnboardingFinish: () -> Unit,
-	dataStore: AppDataStore = koinInject()
+	dataStore: StarskDataStore = koinInject()
 ) {
 	val context = LocalContext.current
 	val coroutineScope = rememberCoroutineScope()
@@ -200,7 +200,7 @@ fun OnboardingScreen(
 	}
 
 	if (showRationaleDialog) {
-		TaskyDialogPopup(
+		DialogPopup(
 			title = stringResource(R.string.notifications_permission),
 			positiveButtonText = stringResource(R.string.notifications_permission_rationale_positive),
 			positiveButtonAction = {
@@ -305,7 +305,7 @@ private fun PermissionOnboardingPage(
 private fun FinalOnboardingPage(
 	username: TextFieldState,
 	coroutineScope: CoroutineScope,
-	dataStore: AppDataStore,
+	dataStore: StarskDataStore,
 	onOnboardingFinish: () -> Unit
 ) {
 	val userPlaceholder = stringResource(R.string.user_placeholder)
@@ -351,7 +351,7 @@ private fun FinalOnboardingPage(
 )
 @Composable
 fun PreviewOnboarding() {
-	TaskyTheme {
+	StarskTheme {
 		OnboardingScreen(
 			onOnboardingFinish = {}
 		)

@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.calimuun.starsk.database.AppDatabase
+import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.RoutineEntity
 import com.calimuun.starsk.database.TaskEntity
 import java.time.LocalDateTime
@@ -17,8 +17,8 @@ import java.time.ZonedDateTime
 * */
 object AlarmScheduler {
 
-	private const val ACTION_TASK = "com.calimuun.tasky.TASK_NOTIFICATION"
-	private const val ACTION_ROUTINE = "com.calimuun.tasky.ROUTINE_NOTIFICATION"
+	private const val ACTION_TASK = "com.calimuun.starsk.TASK_NOTIFICATION"
+	private const val ACTION_ROUTINE = "com.calimuun.starsk.ROUTINE_NOTIFICATION"
 
 	fun scheduleTask(context: Context, task: TaskEntity) {
 		val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -97,7 +97,7 @@ object AlarmScheduler {
 		}
 	}
 
-	fun rescheduleNext(context: Context, database: AppDatabase) {
+	fun rescheduleNext(context: Context, database: StarskRoomDatabase) {
 		val now = LocalDateTime.now()
 		val tasks = database.taskDao().getAllTasksSync()
 		val routines = database.routineDao().getAllRoutinesSync()

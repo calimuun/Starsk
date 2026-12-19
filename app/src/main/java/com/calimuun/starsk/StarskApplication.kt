@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import com.calimuun.starsk.database.AppDatabase
 import com.calimuun.starsk.utils.koinModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -16,24 +15,21 @@ import org.koin.core.context.startKoin
 * start Koin dependency injector
 * and create a notification channel
 * */
-class App: Application() {
-	val database: AppDatabase
-		get() = AppDatabase.getDatabase(this)
-
+class StarskApplication: Application() {
 	override fun onCreate() {
 		super.onCreate()
 		createNotificationChannel(getString(R.string.task_title), getString(R.string.notification_task_channel_description))
 
 		startKoin {
 			androidLogger()
-			androidContext(this@App)
+			androidContext(this@StarskApplication)
 			modules(koinModule)
 		}
 	}
 
 	@SuppressLint("ServiceCast")
 	private fun createNotificationChannel(name: String, description: String) {
-		val channel = NotificationChannel("tasky_notifications", name, NotificationManager.IMPORTANCE_HIGH).apply {
+		val channel = NotificationChannel("starsk_notifications", name, NotificationManager.IMPORTANCE_HIGH).apply {
 			this.description = description
 		}
 

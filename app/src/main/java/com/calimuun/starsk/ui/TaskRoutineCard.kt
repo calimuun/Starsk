@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.calimuun.starsk.utils.TaskyTheme
+import com.calimuun.starsk.utils.StarskTheme
 
 @Composable
 fun TaskRoutineCard(
@@ -99,7 +99,7 @@ fun TaskRoutineCard(
 @Preview
 @Composable
 private fun PreviewCard() {
-	TaskyTheme {
+	StarskTheme {
 		TaskRoutineCard(
 			title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
 			description = "Lorem ipsum dolor sit amet",

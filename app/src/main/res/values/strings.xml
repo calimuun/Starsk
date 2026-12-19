@@ -38,7 +38,7 @@
 	<string name="no_completed_tasks">No completed tasks.</string>
 	<string name="tap_plus_to_add">Tap the + button to add!</string>
 	<string name="notification_task_channel_description">Channel for receiving tasks notifications</string>
-	<string name="onboard_permission_page_text">Tasky has notification support.\nTo make notifications to work, you need to grant these permissions:</string>
+	<string name="onboard_permission_page_text">Starsk has notification support.\nTo make notifications to work, you need to grant these permissions:</string>
 	<string name="alarms_permission">Alarms and reminders</string>
 	<string name="notifications_permission">Notifications</string>
 	<string name="change_username_option">Change your username</string>
