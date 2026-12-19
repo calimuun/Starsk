@@ -1,62 +1,73 @@
 plugins {
-    alias(libs.plugins.android.application)
-    id("com.google.devtools.ksp")
+	alias(libs.plugins.android.application)
+	alias(libs.plugins.kotlin.ksp)
+	alias(libs.plugins.kotlin.compose)
+	alias(libs.plugins.serialization)
+	alias(libs.plugins.koin.compiler)
 }
 
 android {
-    namespace = "com.calimuun.tasky"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+	namespace = "com.calimuun.starsk"
+	compileSdk {
+		version = release(37) {
+			minorApiLevel = 2
+		}
+	}
 
-    defaultConfig {
-        applicationId = "com.calimuun.tasky"
-        minSdk = 26
-        targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
-    }
+	defaultConfig {
+		applicationId = "com.calimuun.starsk"
+		minSdk = 26
+		targetSdk = 37
+		versionCode = 1
+		versionName = "1.0.0"
+	}
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
+	buildTypes {
+		release {
+			isMinifyEnabled = false
+			proguardFiles(
+				getDefaultProguardFile("proguard-android-optimize.txt"),
+				"proguard-rules.pro"
+			)
+		}
+	}
 
-    viewBinding {
-        enable = true
-    }
+	compileOptions {
+		sourceCompatibility = JavaVersion.VERSION_11
+		targetCompatibility = JavaVersion.VERSION_11
+	}
 
-    buildFeatures {
-        buildConfig = true
-    }
+	buildFeatures {
+		compose = true
+		buildConfig = true
+	}
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.recyclerview)
-    implementation(libs.androidx.room)
-    implementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
-    implementation(libs.androidx.fragment)
-    implementation(libs.androidx.splashscreen)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.konfetti.xml)
+	implementation(libs.core.ktx)
+	implementation(libs.lifecycle.viewmodel.ktx)
+	implementation(libs.splashscreen)
+	implementation(libs.datastore.preferences)
+	implementation(libs.activity.compose)
 
-    ksp(libs.androidx.room.compiler)
+	implementation(libs.room)
+	implementation(libs.room.ktx)
+
+	implementation(platform(libs.compose.bom))
+	implementation(libs.compose.ui)
+	implementation(libs.compose.ui.graphics)
+	implementation(libs.compose.ui.tooling.preview)
+	implementation(libs.compose.material3)
+	implementation(libs.viewmodel.compose)
+	implementation(libs.navigation3.runtime)
+	implementation(libs.navigation3.ui)
+
+	implementation(libs.konfetti.compose) // https://github.com/DanielMartinus/Konfetti
+
+	implementation(libs.koin)
+	implementation(libs.koin.compose)
+
+	debugImplementation(libs.compose.ui.tooling)
+
+	ksp(libs.room.compiler)
 }

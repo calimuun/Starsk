@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
+<manifest
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools">
 	<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
 	<application
-		android:name=".App"
+		android:name=".StarskApplication"
 		android:enableOnBackInvokedCallback="true"
 		android:allowBackup="true"
 		android:dataExtractionRules="@xml/data_extraction_rules"
@@ -15,7 +16,9 @@
 		android:label="@string/app_name"
 		android:roundIcon="@mipmap/ic_launcher_round"
 		android:supportsRtl="true"
-		android:theme="@style/Theme.App.Starting">
+		android:theme="@style/Theme.Starsk.SplashScreen"
+
+        tools:ignore="UnusedAttribute">
 		<receiver
 			android:name=".utils.NotificationReceiver"
 			android:enabled="true"
@@ -39,5 +42,4 @@
 			</intent-filter>
 		</activity>
 	</application>
-
 </manifest>
