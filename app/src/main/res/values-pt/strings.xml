@@ -69,4 +69,5 @@
 	<string name="delete_all_pending_tasks_option">Apagar todas as tarefas pendentes</string>
 	<string name="delete_all_pending_tasks_title">Apagar todas as tarefas pendentes?</string>
 	<string name="delete_all_pending_tasks_message">Todas as tarefas pendentes serão apagadas permanentemente!</string>
+    <string name="completed_tasks_number">Você completou %1$d tarefa(s)!</string>
 </resources>
