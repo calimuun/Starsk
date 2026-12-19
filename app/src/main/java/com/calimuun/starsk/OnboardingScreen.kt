@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +34,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
@@ -117,83 +118,85 @@ fun OnboardingScreen(
 		}
 	}
 
-	Column(
+	Scaffold(
 		modifier = Modifier
 			.fillMaxSize()
 			.background(MaterialTheme.colorScheme.background)
-			.padding(
-				start = 10.dp,
-				end = 10.dp
-			)
-	) {
-		HorizontalPager(
+	) { innerPadding ->
+		Column(
 			modifier = Modifier
-				.weight(1f)
-				.fillMaxWidth(),
-			state = pagerState
-		) { page ->
-			when (page) {
-				0 -> NormalOnboardingPage(
-					title = stringResource(R.string.app_name),
-					description = stringResource(R.string.onboard_1_description),
-					iconResId = R.drawable.notification_icon
-				)
-
-				1 -> NormalOnboardingPage(
-					title = stringResource(R.string.onboard_2_title),
-					description = stringResource(R.string.onboard_2_description),
-					iconResId = R.drawable.ic_task
-				)
-
-				2 -> NormalOnboardingPage(
-					title = stringResource(R.string.onboard_3_title),
-					description = stringResource(R.string.onboard_3_description),
-					iconResId = R.drawable.ic_routine
-				)
-
-				3 -> PermissionOnboardingPage(
-					onRequestNotificationPermission = onRequestNotificationPermission,
-					onRequestAlarmPermission = onRequestAlarmPermission
-				)
-
-				4 -> FinalOnboardingPage(
-					username = username,
-					coroutineScope = coroutineScope,
-					dataStore = dataStore,
-					onOnboardingFinish = onOnboardingFinish
-				)
-			}
-		}
-
-		Row(
-			modifier = Modifier
-				.fillMaxWidth()
-				.padding(vertical = 16.dp),
-			horizontalArrangement = Arrangement.Center,
-			verticalAlignment = Alignment.CenterVertically
+				.fillMaxSize()
+				.padding(innerPadding)
 		) {
+			HorizontalPager(
+				modifier = Modifier
+					.weight(1f)
+					.fillMaxWidth(),
+				state = pagerState
+			) { page ->
+				when (page) {
+					0 -> NormalOnboardingPage(
+						title = stringResource(R.string.app_name),
+						description = stringResource(R.string.onboard_1_description),
+						iconResId = R.drawable.notification_icon
+					)
+
+					1 -> NormalOnboardingPage(
+						title = stringResource(R.string.onboard_2_title),
+						description = stringResource(R.string.onboard_2_description),
+						iconResId = R.drawable.ic_task
+					)
+
+					2 -> NormalOnboardingPage(
+						title = stringResource(R.string.onboard_3_title),
+						description = stringResource(R.string.onboard_3_description),
+						iconResId = R.drawable.ic_routine
+					)
+
+					3 -> PermissionOnboardingPage(
+						onRequestNotificationPermission = onRequestNotificationPermission,
+						onRequestAlarmPermission = onRequestAlarmPermission
+					)
+
+					4 -> FinalOnboardingPage(
+						username = username,
+						coroutineScope = coroutineScope,
+						dataStore = dataStore,
+						onOnboardingFinish = onOnboardingFinish
+					)
+				}
+			}
+
 			Row(
-				horizontalArrangement = Arrangement.spacedBy(8.dp),
+				modifier = Modifier
+					.fillMaxWidth()
+					.padding(),
+				horizontalArrangement = Arrangement.Center,
 				verticalAlignment = Alignment.CenterVertically
 			) {
-				repeat(5) { index ->
-					val isSelected = pagerState.currentPage == index
-					Box(
-						modifier = Modifier
-							.size(if (isSelected) 12.dp else 8.dp)
-							.background(
-								color = if (isSelected) MaterialTheme.colorScheme.primary
-								else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-								shape = CircleShape
-							)
-							.clickable(onClick = {
-								coroutineScope.launch {
-									pagerState.animateScrollToPage(
-										page = index
-									)
-								}
-							})
-					)
+				Row(
+					horizontalArrangement = Arrangement.spacedBy(8.dp),
+					verticalAlignment = Alignment.CenterVertically
+				) {
+					repeat(5) { index ->
+						val isSelected = pagerState.currentPage == index
+						Box(
+							modifier = Modifier
+								.size(if (isSelected) 12.dp else 8.dp)
+								.background(
+									color = if (isSelected) MaterialTheme.colorScheme.primary
+									else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+									shape = CircleShape
+								)
+								.clickable(onClick = {
+									coroutineScope.launch {
+										pagerState.animateScrollToPage(
+											page = index
+										)
+									}
+								})
+						)
+					}
 				}
 			}
 		}
@@ -225,7 +228,11 @@ private fun NormalOnboardingPage(
 	iconResId: Int
 ) {
 	Column(
-		modifier = Modifier.fillMaxSize(),
+		modifier = Modifier
+			.fillMaxSize()
+			.padding(
+				horizontal = 10.dp
+			),
 		horizontalAlignment = Alignment.CenterHorizontally,
 		verticalArrangement = Arrangement.Center
 	) {
@@ -247,7 +254,7 @@ private fun NormalOnboardingPage(
 
 		Text(
 			text = description,
-			style = MaterialTheme.typography.bodySmall,
+			style = MaterialTheme.typography.bodyLarge,
 			color = MaterialTheme.colorScheme.onSurface
 		)
 	}
@@ -260,15 +267,25 @@ private fun PermissionOnboardingPage(
 ) {
 	Column(
 		modifier = Modifier
-			.fillMaxSize(),
+			.fillMaxSize()
+			.padding(
+				horizontal = 10.dp
+			),
 		horizontalAlignment = Alignment.CenterHorizontally,
 		verticalArrangement = Arrangement.Center
 	) {
 		Text(
-			text = stringResource(R.string.onboard_permission_page_text),
+			text = stringResource(R.string.onboard_permission_page_text_1),
+			style = MaterialTheme.typography.bodyLarge,
+			color = MaterialTheme.colorScheme.onSurface
+		)
+
+		Text(
+			text = stringResource(R.string.onboard_permission_page_text_2),
 			style = MaterialTheme.typography.bodyLarge,
 			color = MaterialTheme.colorScheme.onSurface,
-			modifier = Modifier.padding(bottom = 15.dp)
+			modifier = Modifier.padding(bottom = 15.dp),
+			textAlign = TextAlign.Center
 		)
 
 		Card(
@@ -311,15 +328,20 @@ private fun FinalOnboardingPage(
 	val userPlaceholder = stringResource(R.string.user_placeholder)
 
 	Column(
-		modifier = Modifier.fillMaxSize(),
+		modifier = Modifier
+			.fillMaxSize()
+			.padding(
+				horizontal = 10.dp
+			),
 		horizontalAlignment = Alignment.CenterHorizontally,
 		verticalArrangement = Arrangement.Center
 	) {
 		Text(
 			text = stringResource(R.string.onboard_last_page_text),
-			style = MaterialTheme.typography.displaySmall,
+			style = MaterialTheme.typography.titleLarge,
 			modifier = Modifier.padding(bottom = 16.dp),
-			color = MaterialTheme.colorScheme.onBackground
+			color = MaterialTheme.colorScheme.onBackground,
+			textAlign = TextAlign.Center
 		)
 
 		TextField(
@@ -328,13 +350,14 @@ private fun FinalOnboardingPage(
 			modifier = Modifier.fillMaxWidth()
 		)
 
-		Spacer(Modifier.height(32.dp))
-
 		Button(
+			modifier = Modifier.padding(
+				top = 32.dp
+			),
 			onClick = {
 				val username = username.text.toString()
 				coroutineScope.launch {
-					val realUsername = username.ifBlank { userPlaceholder }
+					val realUsername = username.ifEmpty { userPlaceholder }
 					dataStore.setUsername(realUsername.trim())
 					dataStore.setFirstTime(false)
 					onOnboardingFinish()

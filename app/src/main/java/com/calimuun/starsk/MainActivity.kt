@@ -22,7 +22,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -32,23 +31,24 @@ import androidx.navigation3.ui.NavDisplay
 import com.calimuun.starsk.ui.Route
 import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.utils.StarskTheme
+import org.koin.android.ext.android.inject
 import java.time.LocalTime
 
 class MainActivity : ComponentActivity() {
+	private val dataStore: StarskDataStore by inject()
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		val splashScreen = installSplashScreen()
 		super.onCreate(savedInstanceState)
 
 		setContent {
 			StarskTheme {
-				val context = LocalContext.current
-				val dataStore = remember { StarskDataStore(context) }
 				val isFirstTime by dataStore.isFirstTime().collectAsState(initial = null)
 
 				splashScreen.setKeepOnScreenCondition { isFirstTime == null }
 				MainApp(
 					dataStore = dataStore,
-					isFirstTime
+					isFirstTime = isFirstTime
 				)
 			}
 		}
