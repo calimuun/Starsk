@@ -47,11 +47,12 @@ dependencies {
 	implementation(libs.core.ktx)
 	implementation(libs.lifecycle.viewmodel.ktx)
 	implementation(libs.splashscreen)
-	implementation(libs.datastore.preferences)
+	implementation(libs.datastore)
 	implementation(libs.activity.compose)
 
 	implementation(libs.room)
 	implementation(libs.room.ktx)
+	ksp(libs.room.compiler)
 
 	implementation(platform(libs.compose.bom))
 	implementation(libs.compose.ui)
@@ -61,13 +62,13 @@ dependencies {
 	implementation(libs.viewmodel.compose)
 	implementation(libs.navigation3.runtime)
 	implementation(libs.navigation3.ui)
+	debugImplementation(libs.compose.ui.tooling)
 
 	implementation(libs.konfetti.compose) // https://github.com/DanielMartinus/Konfetti
 
 	implementation(libs.koin)
 	implementation(libs.koin.compose)
 
-	debugImplementation(libs.compose.ui.tooling)
-
-	ksp(libs.room.compiler)
+	implementation(libs.glance)
+	implementation(libs.glance.appwidget)
 }

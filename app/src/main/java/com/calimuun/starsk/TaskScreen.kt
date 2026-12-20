@@ -136,10 +136,6 @@ fun TaskScreen(
 				val sortedTasks = tasks.sortedBy { task ->
 					if (task.date != null && task.time != null) {
 						LocalDateTime.of(task.date, task.time)
-					} else if (task.date != null) {
-						LocalDateTime.of(task.date, LocalTime.now())
-					}  else if (task.time != null) {
-						LocalDateTime.of(LocalDate.now(), task.time)
 					} else {
 						LocalDateTime.now()
 					}

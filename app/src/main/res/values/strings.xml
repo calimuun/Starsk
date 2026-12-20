@@ -70,4 +70,6 @@
 	<string name="delete_all_pending_tasks_title">Delete all pending tasks?</string>
 	<string name="delete_all_pending_tasks_message">All pending tasks will be deleted permanently!</string>
 	<string name="completed_tasks_number">You completed %1$d tasks!</string>
+	<string name="widget_task_title">Tasks</string>
+	<string name="widget_routine_title">Routines</string>
 </resources>
