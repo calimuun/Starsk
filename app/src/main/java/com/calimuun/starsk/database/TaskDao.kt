@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.Flow
 interface TaskDao {
 
 	@Query("SELECT * FROM Task")
-	fun getAllTasksSync(): List<TaskEntity>
+	suspend fun getAllTasksSync(): List<TaskEntity>
 
 	@Insert
 	suspend fun insert(task: TaskEntity)

@@ -3,7 +3,7 @@ plugins {
 	alias(libs.plugins.kotlin.ksp)
 	alias(libs.plugins.kotlin.compose)
 	alias(libs.plugins.serialization)
-	alias(libs.plugins.koin.compiler)
+	alias(libs.plugins.koin.compiler) // https://insert-koin.io/
 }
 
 android {
@@ -18,8 +18,8 @@ android {
 		applicationId = "com.calimuun.starsk"
 		minSdk = 26
 		targetSdk = 37
-		versionCode = 1
-		versionName = "1.0.0"
+		versionCode = 2
+		versionName = "2.0.0"
 	}
 
 	buildTypes {
@@ -66,6 +66,6 @@ dependencies {
 
 	implementation(libs.konfetti.compose) // https://github.com/DanielMartinus/Konfetti
 
-	implementation(libs.koin)
-	implementation(libs.koin.compose)
+	implementation(libs.koin) // https://insert-koin.io/
+	implementation(libs.koin.compose) // https://insert-koin.io/
 }

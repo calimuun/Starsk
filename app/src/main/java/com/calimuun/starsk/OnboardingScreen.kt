@@ -55,10 +55,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.calimuun.starsk.utils.StarskDataStore
-import com.calimuun.starsk.utils.OptionRow
-import com.calimuun.starsk.utils.StarskTheme
 import com.calimuun.starsk.utils.DialogPopup
+import com.calimuun.starsk.utils.OptionRow
+import com.calimuun.starsk.utils.StarskDataStore
+import com.calimuun.starsk.utils.StarskTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -68,55 +68,9 @@ fun OnboardingScreen(
 	onOnboardingFinish: () -> Unit,
 	dataStore: StarskDataStore = koinInject()
 ) {
-	val context = LocalContext.current
 	val coroutineScope = rememberCoroutineScope()
 	val pagerState = rememberPagerState(pageCount = { 5 })
 	val username = rememberTextFieldState()
-
-	val permissionAlreadyGrantedText = stringResource(R.string.permission_already_granted)
-	var showRationaleDialog by remember { mutableStateOf(false) }
-
-	val notificationPermissionLauncher = rememberLauncherForActivityResult(
-		contract = ActivityResultContracts.RequestPermission()
-	) { isGranted ->
-		if (isGranted) {
-			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
-		}
-	}
-
-	val onRequestNotificationPermission = {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			when {
-				ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED -> {
-					Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
-				}
-				(context as? Activity)?.let {
-					ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.POST_NOTIFICATIONS)
-				} == true -> {
-					showRationaleDialog = true
-				}
-				else -> {
-					notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-				}
-			}
-		} else {
-			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
-		}
-	}
-
-	val onRequestAlarmPermission = {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-			val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-			if (!alarmManager.canScheduleExactAlarms()) {
-				val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-				context.startActivity(intent)
-			} else {
-				Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
-			}
-		} else {
-			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
-		}
-	}
 
 	Scaffold(
 		modifier = Modifier
@@ -153,10 +107,7 @@ fun OnboardingScreen(
 						iconResId = R.drawable.ic_routine
 					)
 
-					3 -> PermissionOnboardingPage(
-						onRequestNotificationPermission = onRequestNotificationPermission,
-						onRequestAlarmPermission = onRequestAlarmPermission
-					)
+					3 -> PermissionOnboardingPage()
 
 					4 -> FinalOnboardingPage(
 						username = username,
@@ -201,24 +152,6 @@ fun OnboardingScreen(
 			}
 		}
 	}
-
-	if (showRationaleDialog) {
-		DialogPopup(
-			title = stringResource(R.string.notifications_permission),
-			positiveButtonText = stringResource(R.string.notifications_permission_rationale_positive),
-			positiveButtonAction = {
-				showRationaleDialog = false
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-					notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-				}
-			},
-			negativeButtonText = stringResource(R.string.notifications_permission_rationale_negative),
-			negativeButtonAction = { showRationaleDialog = false },
-			onDismissRequest = { showRationaleDialog = false }
-		) {
-			Text(text = stringResource(R.string.notifications_permission_rationale))
-		}
-	}
 }
 
 @Composable
@@ -261,10 +194,49 @@ private fun NormalOnboardingPage(
 }
 
 @Composable
-private fun PermissionOnboardingPage(
-	onRequestNotificationPermission: () -> Unit,
-	onRequestAlarmPermission: () -> Unit
-) {
+private fun PermissionOnboardingPage() {
+	val context = LocalContext.current
+	val permissionAlreadyGrantedText = stringResource(R.string.permission_already_granted)
+	var showRationaleDialog by remember { mutableStateOf(false) }
+
+	val notificationPermissionLauncher = rememberLauncherForActivityResult(
+		contract = ActivityResultContracts.RequestPermission()
+	) { _ -> }
+
+	val onRequestNotificationPermission = {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			when {
+				ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED -> {
+					Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+				}
+				(context as? Activity)?.let {
+					ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.POST_NOTIFICATIONS)
+				} == true -> {
+					showRationaleDialog = true
+				}
+				else -> {
+					notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+				}
+			}
+		} else {
+			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+		}
+	}
+
+	val onRequestAlarmPermission = {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+			if (!alarmManager.canScheduleExactAlarms()) {
+				val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+				context.startActivity(intent)
+			} else {
+				Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+			}
+		} else {
+			Toast.makeText(context, permissionAlreadyGrantedText, Toast.LENGTH_SHORT).show()
+		}
+	}
+
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
@@ -316,6 +288,25 @@ private fun PermissionOnboardingPage(
 			}
 		}
 	}
+
+	if (showRationaleDialog) {
+		DialogPopup(
+			title = stringResource(R.string.notifications_permission),
+			positiveButtonText = stringResource(R.string.notifications_permission_rationale_positive),
+			positiveButtonAction = {
+				showRationaleDialog = false
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+					notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+				}
+			},
+			negativeButtonText = stringResource(R.string.notifications_permission_rationale_negative),
+			negativeButtonAction = { showRationaleDialog = false },
+			onDismissRequest = { showRationaleDialog = false }
+		) {
+			Text(text = stringResource(R.string.notifications_permission_rationale))
+		}
+	}
+
 }
 
 @Composable

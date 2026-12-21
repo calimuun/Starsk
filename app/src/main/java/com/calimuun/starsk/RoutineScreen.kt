@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,7 +35,6 @@ import com.calimuun.starsk.ui.AddRoutineBottomSheet
 import com.calimuun.starsk.ui.EditItemBottomSheet
 import com.calimuun.starsk.ui.EmptyWarning
 import com.calimuun.starsk.ui.TaskRoutineCard
-import com.calimuun.starsk.utils.AlarmScheduler
 import com.calimuun.starsk.utils.formatTaskDateTime
 import com.calimuun.starsk.utils.isDelayed
 import com.calimuun.starsk.utils.rememberCurrentDateTime
@@ -56,7 +54,6 @@ fun RoutineScreen(
 	viewModel: RoutineViewModel = koinViewModel()
 ) {
 	val routines by viewModel.allRoutines.collectAsState()
-	val context = LocalContext.current
 	val party = remember {
 		Party(
 			speed = 0f,
@@ -174,7 +171,6 @@ fun RoutineScreen(
 
 							val updatedRoutine = routine.copy(date = LocalDate.now().plusDays(1))
 							viewModel.updateRoutine(updatedRoutine)
-							AlarmScheduler.cancelRoutine(context, updatedRoutine.id)
 						}
 					)
 				}

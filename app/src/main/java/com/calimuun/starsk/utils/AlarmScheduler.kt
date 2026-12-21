@@ -5,9 +5,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.RoutineEntity
+import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.TaskEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -19,11 +21,39 @@ object AlarmScheduler {
 
 	private const val ACTION_TASK = "com.calimuun.starsk.TASK_NOTIFICATION"
 	private const val ACTION_ROUTINE = "com.calimuun.starsk.ROUTINE_NOTIFICATION"
+	private const val ALARM_REQUEST_CODE = 0
 
-	fun scheduleTask(context: Context, task: TaskEntity) {
+	fun cancelCurrentAlarm(context: Context) {
 		val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-		// if the user is on Android 12+, verifies if the app can schedule exact alarms (has alarms permission)
+		val taskIntent = Intent(context, NotificationReceiver::class.java).apply {
+			action = ACTION_TASK
+		}
+		val taskPendingIntent = PendingIntent.getBroadcast(
+			context, ALARM_REQUEST_CODE, taskIntent,
+			PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+		)
+		if (taskPendingIntent != null) {
+			alarmManager.cancel(taskPendingIntent)
+			taskPendingIntent.cancel()
+		}
+
+		val routineIntent = Intent(context, NotificationReceiver::class.java).apply {
+			action = ACTION_ROUTINE
+		}
+		val routinePendingIntent = PendingIntent.getBroadcast(
+			context, ALARM_REQUEST_CODE, routineIntent,
+			PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+		)
+		if (routinePendingIntent != null) {
+			alarmManager.cancel(routinePendingIntent)
+			routinePendingIntent.cancel()
+		}
+	}
+
+	private fun scheduleTask(context: Context, task: TaskEntity) {
+		val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 			if (!alarmManager.canScheduleExactAlarms()) {
 				return
@@ -38,7 +68,7 @@ object AlarmScheduler {
 		}
 
 		val pendingIntent = PendingIntent.getBroadcast(
-			context, task.id, intent,
+			context, ALARM_REQUEST_CODE, intent,
 			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 		)
 
@@ -59,7 +89,7 @@ object AlarmScheduler {
 		}
 	}
 
-	fun scheduleRoutine(context: Context, routine: RoutineEntity) {
+	private fun scheduleRoutine(context: Context, routine: RoutineEntity) {
 		val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -76,7 +106,7 @@ object AlarmScheduler {
 		}
 
 		val pendingIntent = PendingIntent.getBroadcast(
-			context, routine.id, intent,
+			context, ALARM_REQUEST_CODE, intent,
 			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 		)
 
@@ -97,14 +127,17 @@ object AlarmScheduler {
 		}
 	}
 
-	fun rescheduleNext(context: Context, database: StarskRoomDatabase) {
+	suspend fun rescheduleNext(context: Context, database: StarskRoomDatabase) = withContext(Dispatchers.IO) {
+		// Cancel the current active alarm first
+		cancelCurrentAlarm(context)
+
 		val now = LocalDateTime.now()
 		val tasks = database.taskDao().getAllTasksSync()
 		val routines = database.routineDao().getAllRoutinesSync()
 
 		val nextTask = tasks
-			.filter { it.date != null && it.time != null } // get only tasks without date and/or time nulls
-			.map { it to LocalDateTime.of(it.date, it.time) } // create a pair of type Pair<TaskEntity, LocalDateTime>
+			.filter { it.date != null && it.time != null } // get only tasks without date and time nulls
+			.map { it to LocalDateTime.of(it.date, it.time) } // map to a list of pairs of type Pair<TaskEntity, LocalDateTime>
 			.filter { it.second.isAfter(now) } // get only pairs that have a LocalDateTime after now
 			.minByOrNull { it.second } // get the pair with the smallest LocalDateTime
 
@@ -113,7 +146,7 @@ object AlarmScheduler {
 			.filter { it.second.isAfter(now) }
 			.minByOrNull { it.second }
 
-		// verifies which notification should be scheduled next
+		// Schedule only the single nearest upcoming item (task or routine)
 		when {
 			nextTask != null && (nextRoutine == null || nextTask.second.isBefore(nextRoutine.second)) -> {
 				scheduleTask(context, nextTask.first)
@@ -122,42 +155,6 @@ object AlarmScheduler {
 			nextRoutine != null -> {
 				scheduleRoutine(context, nextRoutine.first)
 			}
-		}
-	}
-
-	fun cancelTask(context: Context, taskId: Int) {
-		val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-		val intent = Intent(context, NotificationReceiver::class.java).apply {
-			action = ACTION_TASK
-		}
-
-		val pendingIntent = PendingIntent.getBroadcast(
-			context, taskId, intent,
-			PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-		)
-
-		if (pendingIntent != null) {
-			alarmManager.cancel(pendingIntent)
-			pendingIntent.cancel()
-		}
-	}
-
-	fun cancelRoutine(context: Context, routineId: Int) {
-		val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-		val intent = Intent(context, NotificationReceiver::class.java).apply {
-			action = ACTION_ROUTINE
-		}
-
-		val pendingIntent = PendingIntent.getBroadcast(
-			context, routineId, intent,
-			PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-		)
-
-		if (pendingIntent != null) {
-			alarmManager.cancel(pendingIntent)
-			pendingIntent.cancel()
 		}
 	}
 }

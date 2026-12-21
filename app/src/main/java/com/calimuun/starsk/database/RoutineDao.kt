@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 interface RoutineDao {
 
 	@Query("SELECT * FROM Routine")
-	fun getAllRoutinesSync(): List<RoutineEntity>
+	suspend fun getAllRoutinesSync(): List<RoutineEntity>
 
 	@Insert
 	suspend fun insert(routine: RoutineEntity)
