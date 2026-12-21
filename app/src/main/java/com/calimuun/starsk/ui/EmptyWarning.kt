@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,7 @@ fun EmptyWarning(
 			painter = painterResource(R.drawable.ic_all_things_completed),
 			contentDescription = null,
 			colorFilter = ColorFilter.tint(
-				MaterialTheme.colorScheme.surfaceVariant
+				MaterialTheme.colorScheme.surfaceBright
 			),
 			modifier = Modifier.size(120.dp)
 		)
@@ -38,15 +39,18 @@ fun EmptyWarning(
 		Text(
 			text = text,
 			style = MaterialTheme.typography.titleMedium,
-			color = MaterialTheme.colorScheme.surfaceVariant,
-			modifier = Modifier.padding(top = 16.dp)
+			color = MaterialTheme.colorScheme.onSurface,
+			modifier = Modifier
+				.padding(top = 16.dp)
+				.alpha(0.5f)
 		)
 
 		if (!subtitle.isNullOrEmpty()) {
 			Text(
 				text = subtitle,
 				style = MaterialTheme.typography.bodyMedium,
-				color = MaterialTheme.colorScheme.surfaceVariant
+				color = MaterialTheme.colorScheme.onSurface,
+				modifier = Modifier.alpha(0.5f)
 			)
 		}
 	}

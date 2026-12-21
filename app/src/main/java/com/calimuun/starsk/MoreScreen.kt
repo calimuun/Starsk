@@ -2,9 +2,15 @@ package com.calimuun.starsk
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlarmManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -24,9 +30,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,43 +47,33 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import com.calimuun.starsk.utils.OptionRow
-import com.calimuun.starsk.utils.DialogPopup
-import com.calimuun.starsk.utils.TimeDatePicker
-import com.calimuun.starsk.utils.StarskDataStore
-import com.calimuun.starsk.viewmodel.RoutineViewModel
-import com.calimuun.starsk.viewmodel.TaskViewModel
-import kotlinx.coroutines.launch
-import java.time.LocalTime
-import android.app.AlarmManager
-import android.content.Intent
-import android.provider.Settings
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.calimuun.starsk.database.StarskRoomDatabase
-import com.calimuun.starsk.utils.AlarmScheduler
+import com.calimuun.starsk.utils.DialogPopup
+import com.calimuun.starsk.utils.OptionRow
+import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.utils.StarskTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.calimuun.starsk.utils.TimeDatePicker
+import com.calimuun.starsk.viewmodel.RoutineViewModel
+import com.calimuun.starsk.viewmodel.TaskCompletedViewModel
+import com.calimuun.starsk.viewmodel.TaskViewModel
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import java.time.LocalTime
 
-private enum class DialogType { TASK, ROUTINE }
+private enum class DialogType { TASK, ROUTINE, COMPLETED_TASK, BOTH_TASKS }
 
 @Composable
 fun MoreScreen(
 	goToCompletedTasksFragment: () -> Unit,
 	dataStore: StarskDataStore = koinInject(),
 	taskViewModel: TaskViewModel = koinViewModel(),
-	routineViewModel: RoutineViewModel = koinViewModel()
+	routineViewModel: RoutineViewModel = koinViewModel(),
+	taskCompletedViewModel: TaskCompletedViewModel = koinViewModel()
 ) {
 	Column(
 		modifier = Modifier
@@ -201,10 +199,36 @@ fun MoreScreen(
 
 				OptionRow(
 					mainIconResId = R.drawable.ic_delete_forever,
-					name = stringResource(id = R.string.delete_all_tasks_option),
+					name = stringResource(id = R.string.delete_all_pending_tasks_option),
 					onClick = {
 						showDeleteAllItemsDialog = true
 						dialogFor = DialogType.TASK
+					}
+				)
+
+				HorizontalDivider(
+					color = MaterialTheme.colorScheme.surface
+				)
+
+				OptionRow(
+					mainIconResId = R.drawable.ic_delete_forever,
+					name = stringResource(id = R.string.delete_all_completed_tasks_option),
+					onClick = {
+						showDeleteAllItemsDialog = true
+						dialogFor = DialogType.COMPLETED_TASK
+					}
+				)
+
+				HorizontalDivider(
+					color = MaterialTheme.colorScheme.surface
+				)
+
+				OptionRow(
+					mainIconResId = R.drawable.ic_delete_forever,
+					name = stringResource(id = R.string.delete_both_tasks_option),
+					onClick = {
+						showDeleteAllItemsDialog = true
+						dialogFor = DialogType.BOTH_TASKS
 					}
 				)
 
@@ -228,6 +252,7 @@ fun MoreScreen(
 				dialogFor = dialogFor,
 				taskViewModel = taskViewModel,
 				routineViewModel = routineViewModel,
+				taskCompletedViewModel = taskCompletedViewModel,
 				dismissAction = { showDeleteAllItemsDialog = false }
 			)
 		}
@@ -333,8 +358,8 @@ private fun ShowDeleteAllItemsDialog(
 	dialogFor: DialogType,
 	taskViewModel: TaskViewModel,
 	routineViewModel: RoutineViewModel,
-	dismissAction: () -> Unit,
-	db: StarskRoomDatabase = koinInject()
+	taskCompletedViewModel: TaskCompletedViewModel,
+	dismissAction: () -> Unit
 ) {
 	var positiveAction: () -> Unit
 	var dialogTitle: String
@@ -349,15 +374,12 @@ private fun ShowDeleteAllItemsDialog(
 				coroutineScope.launch {
 					taskViewModel.deleteAllTasks()
 
-					withContext(Dispatchers.IO) {
-						AlarmScheduler.rescheduleNext(context, db)
-					}
 					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
 				}
 				dismissAction()
 			}
-			dialogTitle = stringResource(R.string.delete_all_tasks_title)
-			dialogMessage = stringResource(R.string.delete_all_tasks_message)
+			dialogTitle = stringResource(R.string.delete_all_pending_tasks_title)
+			dialogMessage = stringResource(R.string.delete_all_pending_tasks_message)
 		}
 
 		DialogType.ROUTINE -> {
@@ -365,15 +387,38 @@ private fun ShowDeleteAllItemsDialog(
 				coroutineScope.launch {
 					routineViewModel.deleteAllRoutines()
 
-					withContext(Dispatchers.IO) {
-						AlarmScheduler.rescheduleNext(context, db)
-					}
 					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
 				}
 				dismissAction()
 			}
 			dialogTitle = stringResource(R.string.delete_all_routines_title)
 			dialogMessage = stringResource(R.string.delete_all_routines_message)
+		}
+
+		DialogType.COMPLETED_TASK -> {
+			positiveAction = {
+				coroutineScope.launch {
+					taskCompletedViewModel.deleteAllCompletedTasks()
+
+					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
+				}
+				dismissAction()
+			}
+			dialogTitle = stringResource(R.string.delete_all_completed_tasks_title)
+			dialogMessage = stringResource(R.string.delete_all_completed_tasks_message)
+		}
+
+		DialogType.BOTH_TASKS -> {
+			positiveAction = {
+				coroutineScope.launch {
+					taskViewModel.deleteBothTasks()
+
+					Toast.makeText(context, deletionCompletedText, Toast.LENGTH_LONG).show()
+				}
+				dismissAction()
+			}
+			dialogTitle = stringResource(R.string.delete_both_tasks_title)
+			dialogMessage = stringResource(R.string.delete_both_tasks_message)
 		}
 	}
 

@@ -38,19 +38,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import com.calimuun.starsk.R
-import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.RoutineEntity
 import com.calimuun.starsk.database.TaskEntity
 import com.calimuun.starsk.utils.TimeDatePicker
 import com.calimuun.starsk.utils.formatTaskDateTime
-import com.calimuun.starsk.utils.AlarmScheduler
 import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.viewmodel.RoutineViewModel
 import com.calimuun.starsk.viewmodel.TaskViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.time.Instant
 import java.time.LocalDate
@@ -69,8 +65,7 @@ fun EditItemBottomSheet(
 	itemDate: LocalDate?,
 	itemTime: LocalTime?,
 	viewModel: ViewModel,
-	dataStore: StarskDataStore = koinInject(),
-	db: StarskRoomDatabase = koinInject()
+	dataStore: StarskDataStore = koinInject()
 ) {
 	val itemTitle = rememberTextFieldState(
 		initialText = itemTitle
@@ -123,7 +118,7 @@ fun EditItemBottomSheet(
 				state = itemTitle,
 				isError = isError,
 				label = { Text(stringResource(
-					if (isRoutine)
+					if (!isRoutine)
 						R.string.task_title_input_hint
 					else
 						R.string.routine_title_input_hint
@@ -144,7 +139,7 @@ fun EditItemBottomSheet(
 				modifier = Modifier.fillMaxWidth(),
 				state = itemDescription,
 				label = { Text(stringResource(
-					if (isRoutine)
+					if (!isRoutine)
 						R.string.task_description_input_hint
 					else
 						R.string.routine_description_input_hint
@@ -223,14 +218,8 @@ fun EditItemBottomSheet(
 						coroutineScope.launch {
 							if (!isRoutine) {
 								(viewModel as TaskViewModel).deleteTaskById(itemId)
-								AlarmScheduler.cancelTask(context, itemId)
 							} else {
 								(viewModel as RoutineViewModel).deleteRoutineById(itemId)
-								AlarmScheduler.cancelRoutine(context, itemId)
-							}
-
-							withContext(Dispatchers.IO) {
-								AlarmScheduler.rescheduleNext(context, db)
 							}
 
 							onDismiss()
@@ -271,7 +260,6 @@ fun EditItemBottomSheet(
 								)
 
 								(viewModel as TaskViewModel).updateTask(updatedTask)
-								AlarmScheduler.cancelTask(context, updatedTask.id)
 							} else {
 								if (!verifyDate(selectedDate!!, selectedTime!!)) {
 									Toast.makeText(context, pastTimeErrorText, Toast.LENGTH_SHORT).show()
@@ -287,12 +275,6 @@ fun EditItemBottomSheet(
 								)
 
 								(viewModel as RoutineViewModel).updateRoutine(updatedRoutine)
-								AlarmScheduler.cancelRoutine(context, updatedRoutine.id)
-							}
-
-
-							withContext(Dispatchers.IO) {
-								AlarmScheduler.rescheduleNext(context, db)
 							}
 							onDismiss()
 						}

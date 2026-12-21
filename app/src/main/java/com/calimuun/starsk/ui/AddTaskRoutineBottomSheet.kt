@@ -37,19 +37,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.calimuun.starsk.R
-import com.calimuun.starsk.database.StarskRoomDatabase
 import com.calimuun.starsk.database.RoutineEntity
 import com.calimuun.starsk.database.TaskEntity
 import com.calimuun.starsk.utils.TimeDatePicker
 import com.calimuun.starsk.utils.formatTaskDateTime
-import com.calimuun.starsk.utils.AlarmScheduler
 import com.calimuun.starsk.utils.StarskDataStore
 import com.calimuun.starsk.viewmodel.RoutineViewModel
 import com.calimuun.starsk.viewmodel.TaskViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.time.Instant
 import java.time.LocalDate
@@ -62,8 +58,7 @@ import java.time.ZoneOffset
 fun AddTaskBottomSheet(
 	onDismiss: () -> Unit,
 	viewModel: TaskViewModel,
-	dataStore: StarskDataStore = koinInject(),
-	db: StarskRoomDatabase = koinInject()
+	dataStore: StarskDataStore = koinInject()
 ) {
 	val taskTitle = rememberTextFieldState()
 	val taskDescription = rememberTextFieldState()
@@ -215,13 +210,6 @@ fun AddTaskBottomSheet(
 							)
 
 							viewModel.insertTask(newTask)
-
-							if (selectedTime != null) {
-								withContext(Dispatchers.IO) {
-									AlarmScheduler.rescheduleNext(context, db)
-								}
-							}
-
 							onDismiss()
 						}
 					}
@@ -274,8 +262,7 @@ fun AddTaskBottomSheet(
 @Composable
 fun AddRoutineBottomSheet(
 	onDismiss: () -> Unit,
-	viewModel: RoutineViewModel,
-	db: StarskRoomDatabase = koinInject()
+	viewModel: RoutineViewModel
 ) {
 	val routineTitle = rememberTextFieldState()
 	val routineDescription = rememberTextFieldState()
@@ -378,10 +365,6 @@ fun AddRoutineBottomSheet(
 							)
 
 							viewModel.insertRoutine(newTask)
-
-							withContext(Dispatchers.IO) {
-								AlarmScheduler.rescheduleNext(context, db)
-							}
 
 							onDismiss()
 						}

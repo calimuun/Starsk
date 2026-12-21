@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
 coreKtx = "1.19.1"
-activity = "1.13.0"
+activityCompose = "1.13.0"
 room = "2.8.5"
 lifecycle = "2.11.1"
 splashscreen = "1.2.0"
@@ -10,7 +10,7 @@ konfetti = "2.2.0"
 ksp = "2.3.6"
 composeBom = "2026.12.00"
 viewmodelCompose = "2.11.1"
-kotlin = "2.5.0"
+kotlin = "2.4.20"
 nav3core = "1.2.2"
 serialization = "2.5.0"
 koin = "4.2.2"
@@ -20,8 +20,8 @@ koinPlugin = "1.2.4"
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
-datastore-preferences = {module = "androidx.datastore:datastore-preferences", version.ref = "datastore"}
-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+datastore = {module = "androidx.datastore:datastore-preferences", version.ref = "datastore"}
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 
 room = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }

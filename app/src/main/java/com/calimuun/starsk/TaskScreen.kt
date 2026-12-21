@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,7 +35,6 @@ import com.calimuun.starsk.ui.AddTaskBottomSheet
 import com.calimuun.starsk.ui.EditItemBottomSheet
 import com.calimuun.starsk.ui.EmptyWarning
 import com.calimuun.starsk.ui.TaskRoutineCard
-import com.calimuun.starsk.utils.AlarmScheduler
 import com.calimuun.starsk.utils.formatTaskDateTime
 import com.calimuun.starsk.utils.isDelayed
 import com.calimuun.starsk.utils.rememberCurrentDateTime
@@ -47,9 +45,7 @@ import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import nl.dionsegijn.konfetti.core.models.Shape
 import org.koin.androidx.compose.koinViewModel
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 
 @Composable
@@ -57,7 +53,6 @@ fun TaskScreen(
 	viewModel: TaskViewModel = koinViewModel()
 ) {
 	val tasks by viewModel.allTasks.collectAsState()
-	val context = LocalContext.current
 	val party = remember {
 		Party(
 			speed = 0f,
@@ -84,7 +79,10 @@ fun TaskScreen(
 
 		snapshotFlow {
 			lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
-		}.collect { [currentIndex, currentOffset] ->
+		}.collect {
+			val currentIndex = it.first
+			val currentOffset = it.second
+
 			if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 10)) {
 				isFabVisible = false
 			} else if (currentIndex < previousIndex || currentOffset < previousScrollOffset - 10) {
@@ -136,10 +134,6 @@ fun TaskScreen(
 				val sortedTasks = tasks.sortedBy { task ->
 					if (task.date != null && task.time != null) {
 						LocalDateTime.of(task.date, task.time)
-					} else if (task.date != null) {
-						LocalDateTime.of(task.date, LocalTime.now())
-					}  else if (task.time != null) {
-						LocalDateTime.of(LocalDate.now(), task.time)
 					} else {
 						LocalDateTime.now()
 					}
@@ -182,7 +176,6 @@ fun TaskScreen(
 							}
 
 							viewModel.completeTask(task)
-							AlarmScheduler.cancelTask(context, task.id)
 						}
 					)
 				}
