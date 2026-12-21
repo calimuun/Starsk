@@ -83,7 +83,10 @@ fun RoutineScreen(
 
 		snapshotFlow {
 			lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
-		}.collect { [currentIndex, currentOffset] ->
+		}.collect {
+			val currentIndex = it.first
+			val currentOffset = it.second
+
 			if (currentIndex > previousIndex || (currentIndex == previousIndex && currentOffset > previousScrollOffset + 10)) {
 				isFabVisible = false
 			} else if (currentIndex < previousIndex || currentOffset < previousScrollOffset - 10) {
