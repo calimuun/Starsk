@@ -32,16 +32,6 @@
 			 	<action android:name="android.intent.action.QUICKBOOT_POWERON" />
 			</intent-filter>
 		</receiver>
-		<receiver
-			android:name=".widget.Widget3x1Receiver"
-			android:exported="true">
-			<intent-filter>
-				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-			</intent-filter>
-			<meta-data
-				android:name="android.appwidget.provider"
-				android:resource="@xml/widget_3x1_info" />
-		</receiver>
 		<activity
 			android:name=".MainActivity"
 			android:exported="true">

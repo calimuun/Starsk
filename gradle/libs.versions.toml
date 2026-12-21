@@ -15,7 +15,6 @@ nav3core = "1.2.2"
 serialization = "2.5.0"
 koin = "4.2.2"
 koinPlugin = "1.2.4"
-glance = "1.2.0"
 
 [libraries]
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -42,9 +41,6 @@ konfetti-compose = { module = "nl.dionsegijn:konfetti-compose", version.ref = "k
 
 koin = { module = "io.insert-koin:koin-android", version.ref = "koin" } # https://insert-koin.io/
 koin-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" } # https://insert-koin.io/
-
-glance = { module = "androidx.glance:glance", version.ref = "glance" }
-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

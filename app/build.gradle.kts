@@ -68,7 +68,4 @@ dependencies {
 
 	implementation(libs.koin)
 	implementation(libs.koin.compose)
-
-	implementation(libs.glance)
-	implementation(libs.glance.appwidget)
 }
